@@ -3,6 +3,7 @@ package cloudflare
 import (
 	"context"
 	"regexp"
+	"slices"
 	"testing"
 )
 
@@ -120,8 +121,10 @@ func TestIndexCacheRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, err := ix.loadCache()
-	if err != nil || len(got) != 2 || got[1][2] != 3 || got[0][2] != -0.5 {
-		t.Fatalf("got=%v err=%v", got, err)
+	// the file stays float32; loading quantizes it exactly like quantize does
+	if q := quantize(want); err != nil || got.len() != 2 || got.dim != 3 ||
+		!slices.Equal(got.v, q.v) || !slices.Equal(got.scale, q.scale) {
+		t.Fatalf("got=%+v err=%v", got, err)
 	}
 	other := NewIndex(append(ops, Op{Name: "c"}), "", "m") // catalog changed: different file
 	other.CacheDir = ix.CacheDir
