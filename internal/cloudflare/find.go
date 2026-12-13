@@ -1,6 +1,7 @@
 package cloudflare
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"crypto/sha256"
@@ -9,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"math"
 	"net/http"
@@ -42,7 +44,64 @@ type Index struct {
 	owner []int // owner[j] = index of the operation that owns texts[j]
 
 	mu   sync.RWMutex
-	vecs [][]float32 // nil until the semantic index is ready; aligned with texts
+	vecs *qvecs // nil until the semantic index is ready; aligned with texts
+}
+
+// qvecs keeps the vectors as int8 with one scale per vector: a quarter of the float32 memory
+// (bge-m3 × ~22k texts: ~93 MB → ~23 MB). Vector j is v[j*dim:(j+1)*dim] × scale[j].
+type qvecs struct {
+	dim   int
+	v     []int8
+	scale []float32
+}
+
+func (q *qvecs) len() int { return len(q.scale) }
+
+// add quantizes one vector symmetrically: the largest |x| maps to 127.
+func (q *qvecs) add(vec []float32) {
+	var m float32
+	for _, x := range vec {
+		m = max(m, abs32(x))
+	}
+	scale := m / 127
+	for _, x := range vec {
+		var c int8
+		if scale > 0 {
+			c = int8(math.Round(float64(x / scale)))
+		}
+		q.v = append(q.v, c)
+	}
+	q.scale = append(q.scale, scale)
+}
+
+// dot is the product of a float32 query with stored vector j.
+func (q *qvecs) dot(query []float32, j int) float64 {
+	row := q.v[j*q.dim : (j+1)*q.dim]
+	var s float32
+	for i := range min(len(query), len(row)) {
+		s += query[i] * float32(row[i])
+	}
+	return float64(s * q.scale[j])
+}
+
+func quantize(vecs [][]float32) *qvecs {
+	q := &qvecs{}
+	if len(vecs) > 0 {
+		q.dim = len(vecs[0])
+	}
+	q.v = make([]int8, 0, len(vecs)*q.dim)
+	q.scale = make([]float32, 0, len(vecs))
+	for _, v := range vecs {
+		q.add(v)
+	}
+	return q
+}
+
+func abs32(x float32) float32 {
+	if x < 0 {
+		return -x
+	}
+	return x
 }
 
 // RawSemantic sends the original query, without the glossary, to the embedding.
@@ -96,7 +155,7 @@ func (ix *Index) Build(ctx context.Context) {
 	}
 	if vecs, err := ix.loadCache(); err == nil {
 		ix.setVecs(vecs)
-		log.Printf("search: semantic index loaded from cache (%d vectors, %d operations)", len(vecs), len(ix.ops))
+		log.Printf("search: semantic index loaded from cache (%d vectors, %d operations)", vecs.len(), len(ix.ops))
 		return
 	}
 	log.Printf("search: computing embeddings for %d texts of %d operations (may take many minutes)", len(ix.texts), len(ix.ops))
@@ -104,7 +163,7 @@ func (ix *Index) Build(ctx context.Context) {
 		start := time.Now()
 		vecs, err := ix.embedAll(ctx)
 		if err == nil {
-			ix.setVecs(vecs)
+			ix.setVecs(quantize(vecs))
 			log.Printf("search: semantic index ready (%d vectors, %s)", len(vecs), time.Since(start).Round(time.Second))
 			if err := ix.saveCache(vecs); err != nil {
 				log.Printf("search: cache not saved: %v", err)
@@ -120,7 +179,7 @@ func (ix *Index) Build(ctx context.Context) {
 	}
 }
 
-func (ix *Index) setVecs(v [][]float32) {
+func (ix *Index) setVecs(v *qvecs) {
 	ix.mu.Lock()
 	ix.vecs = v
 	ix.mu.Unlock()
@@ -137,33 +196,43 @@ func (ix *Index) cachePath() string {
 	return filepath.Join(ix.CacheDir, "index-"+hex.EncodeToString(h.Sum(nil))[:16]+".bin")
 }
 
-// Format: n and dim (uint32 LE), then n*dim float32 LE.
-func (ix *Index) loadCache() ([][]float32, error) {
+// Format: n and dim (uint32 LE), then n*dim float32 LE. It is read one vector at a time and
+// quantized on the way, so the float32 copy never sits whole in memory.
+func (ix *Index) loadCache() (*qvecs, error) {
 	if ix.CacheDir == "" {
 		return nil, errors.New("no cache")
 	}
-	b, err := os.ReadFile(ix.cachePath())
+	f, err := os.Open(ix.cachePath())
 	if err != nil {
 		return nil, err
 	}
-	if len(b) < 8 {
+	defer f.Close()
+	st, err := f.Stat()
+	if err != nil {
+		return nil, err
+	}
+	r := bufio.NewReaderSize(f, 1<<16)
+	var hdr [8]byte
+	if _, err := io.ReadFull(r, hdr[:]); err != nil {
 		return nil, errors.New("cache too short")
 	}
-	n, dim := int(binary.LittleEndian.Uint32(b)), int(binary.LittleEndian.Uint32(b[4:]))
-	if n != len(ix.texts) || len(b) != 8+n*dim*4 {
+	n, dim := int(binary.LittleEndian.Uint32(hdr[:])), int(binary.LittleEndian.Uint32(hdr[4:]))
+	if n != len(ix.texts) || st.Size() != int64(8+n*dim*4) {
 		return nil, errors.New("cache does not match the catalog")
 	}
-	out := make([][]float32, n)
-	off := 8
-	for i := range out {
-		v := make([]float32, dim)
-		for j := range v {
-			v[j] = math.Float32frombits(binary.LittleEndian.Uint32(b[off:]))
-			off += 4
+	q := &qvecs{dim: dim, v: make([]int8, 0, n*dim), scale: make([]float32, 0, n)}
+	raw := make([]byte, dim*4)
+	vec := make([]float32, dim)
+	for range n {
+		if _, err := io.ReadFull(r, raw); err != nil {
+			return nil, err
 		}
-		out[i] = v
+		for j := range vec {
+			vec[j] = math.Float32frombits(binary.LittleEndian.Uint32(raw[j*4:]))
+		}
+		q.add(vec)
 	}
-	return out, nil
+	return q, nil
 }
 
 func (ix *Index) saveCache(vecs [][]float32) error {
@@ -330,8 +399,8 @@ func (ix *Index) rank(ctx context.Context, query string) ([]hit, string, string)
 			for i := range sem {
 				sem[i] = hit{i, math.Inf(-1)}
 			}
-			for j, v := range vecs {
-				if s := dot(q[0], v); s > sem[ix.owner[j]].score {
+			for j := range vecs.len() {
+				if s := vecs.dot(q[0], j); s > sem[ix.owner[j]].score {
 					sem[ix.owner[j]].score = s
 				}
 			}
@@ -374,14 +443,6 @@ func rrf(sem, kw []hit) []hit {
 		return out[a].i < out[b].i
 	})
 	return out
-}
-
-func dot(a, b []float32) float64 {
-	var s float64
-	for i := range min(len(a), len(b)) {
-		s += float64(a[i]) * float64(b[i])
-	}
-	return s
 }
 
 // keyword scores each query term: 3 if it is in the name, 1 if only in the description (a
