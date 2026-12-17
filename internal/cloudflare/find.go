@@ -259,17 +259,51 @@ func (ix *Index) saveCache(vecs [][]float32) error {
 	return os.Rename(tmp, path)
 }
 
+// batchTries is how many times one batch is sent before the whole build gives up.
+const batchTries = 8
+
+// retryWait is the pause before retry n of a batch (2 s, 4 s, ... up to a minute);
+// a variable so the tests do not wait.
+var retryWait = func(n int) time.Duration { return time.Duration(min(1<<n, 60)) * time.Second }
+
 func (ix *Index) embedAll(ctx context.Context) ([][]float32, error) {
 	const batch = 32
 	out := make([][]float32, 0, len(ix.texts))
 	for i := 0; i < len(ix.texts); i += batch {
-		vs, err := ix.embed(ctx, ix.texts[i:min(i+batch, len(ix.texts))])
+		vs, err := ix.embedBatch(ctx, ix.texts[i:min(i+batch, len(ix.texts))])
 		if err != nil {
 			return nil, err
 		}
 		out = append(out, vs...)
 	}
 	return out, nil
+}
+
+// embedBatch retries a batch the server turned away for now (rate limit, server
+// error): a paid API answers 429 now and then, and failing the batch would throw
+// away the thousands of vectors already computed in this build.
+func (ix *Index) embedBatch(ctx context.Context, texts []string) ([][]float32, error) {
+	for try := 1; ; try++ {
+		vs, err := ix.embed(ctx, texts)
+		if err == nil || !transient(err) || try == batchTries {
+			return vs, err
+		}
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(retryWait(try)):
+		}
+	}
+}
+
+type statusError int
+
+func (e statusError) Error() string { return fmt.Sprintf("embed HTTP %d", int(e)) }
+
+// transient says whether the same request may succeed later.
+func transient(err error) bool {
+	var s statusError
+	return errors.As(err, &s) && (s == http.StatusTooManyRequests || s >= 500)
 }
 
 func (ix *Index) embed(ctx context.Context, texts []string) ([][]float32, error) {
@@ -285,7 +319,7 @@ func (ix *Index) embed(ctx context.Context, texts []string) ([][]float32, error)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("embed HTTP %d", resp.StatusCode)
+		return nil, statusError(resp.StatusCode)
 	}
 	var r struct {
 		Data []struct {

@@ -3,6 +3,14 @@
 Notable changes, newest first. The format follows [Keep a Changelog](https://keepachangelog.com),
 and versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Fixed
+- A rate limit (429) or server error (5xx) from the embedding server retries that batch, up to 8
+  times with a growing pause (2 s up to 1 min), instead of throwing away every vector of the build
+  and starting over minutes later. Behind a paid API that answers 429 now and then, the index of
+  22,000 texts never finished.
+
 ## [0.7.0] - 2026-11-07
 
 First public release.
