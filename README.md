@@ -10,7 +10,7 @@ An unofficial [MCP](https://modelcontextprotocol.io) server in one Go binary: ev
 
 [![ci](https://github.com/vitoramaral10/cloudflare-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/vitoramaral10/cloudflare-mcp/actions/workflows/ci.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![Go](https://img.shields.io/badge/go-1.27-00add8.svg?logo=go&logoColor=white) ![MCP](https://img.shields.io/badge/MCP-streamable%20HTTP-6a74f5.svg) ![operations](https://img.shields.io/badge/operations-3%2C777-2fc8f0.svg)
 
-[Website](https://vitoramaral10.github.io/cloudflare-mcp/) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Tools](#tools) · [Docs](#documentation)
+[Website](https://cloudflare-mcp.vitormelo.dev.br/) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Tools](#tools) · [Docs](#documentation)
 
 </div>
 
@@ -96,10 +96,10 @@ Go, no runtime dependencies, catalog embedded. Streamable HTTP on `/mcp`, option
      --header "Authorization: Bearer <the MCP_BEARER value>"
    ```
 
-That gives you every operation, and `find` in keyword mode. For semantic search, add an embedding server and the precomputed vectors from the release; [Getting started](https://vitoramaral10.github.io/cloudflare-mcp/getting-started) walks through it, and [`docker-compose.example.yml`](docker-compose.example.yml) runs both services.
+That gives you every operation, and `find` in keyword mode. For semantic search, add an embedding server and the precomputed vectors from the release; [Getting started](https://cloudflare-mcp.vitormelo.dev.br/getting-started) walks through it, and [`docker-compose.example.yml`](docker-compose.example.yml) runs both services.
 
 > [!TIP]
-> 3,782 tools are too many for any client to show at once. Expose a curated set plus `find` and `call`, with your client's tool allow-list or an MCP gateway. [Using the tools](https://vitoramaral10.github.io/cloudflare-mcp/usage) has a starter set of about 55.
+> 3,782 tools are too many for any client to show at once. Expose a curated set plus `find` and `call`, with your client's tool allow-list or an MCP gateway. [Using the tools](https://cloudflare-mcp.vitormelo.dev.br/usage) has a starter set of about 55.
 
 ## How it works
 
@@ -120,7 +120,7 @@ That gives you every operation, and `find` in keyword mode. For semantic search,
 | `tunnel_route_remove` | Removes a hostname's ingress rule. |
 | `api_request` | Raw API v4 call, for anything else (for example non-JSON bodies such as Worker uploads). |
 
-Full reference: [Tools](https://vitoramaral10.github.io/cloudflare-mcp/tools).
+Full reference: [Tools](https://cloudflare-mcp.vitormelo.dev.br/tools).
 
 ## Search quality
 
@@ -128,7 +128,7 @@ Full reference: [Tools](https://vitoramaral10.github.io/cloudflare-mcp/tools).
 
 <img src="docs/public/search-quality.svg" alt="Bar chart of find accuracy in the top 5 for English queries, Portuguese requests rewritten in English, and raw Portuguese requests.">
 
-Raw Portuguese stays well below English because some requests don't name anything an operation says ("let only the office IP into the panel" is an IP access rule). Rewriting the request in Cloudflare's terms fixes that, and the model calling `find` is the natural one to do it, so the tool asks for English queries and says so when it gets Portuguese. Details in [How find works](https://vitoramaral10.github.io/cloudflare-mcp/search).
+Raw Portuguese stays well below English because some requests don't name anything an operation says ("let only the office IP into the panel" is an IP access rule). Rewriting the request in Cloudflare's terms fixes that, and the model calling `find` is the natural one to do it, so the tool asks for English queries and says so when it gets Portuguese. Details in [How find works](https://cloudflare-mcp.vitormelo.dev.br/search).
 
 ## Configuration
 
@@ -144,12 +144,12 @@ Raw Portuguese stays well below English because some requests don't name anythin
 
 ## Documentation
 
-- [Getting started](https://vitoramaral10.github.io/cloudflare-mcp/getting-started): token, server, client, semantic search.
-- [Using the tools](https://vitoramaral10.github.io/cloudflare-mcp/usage): naming, arguments, `find` and `call`, a starter tool set.
-- [Tools](https://vitoramaral10.github.io/cloudflare-mcp/tools): the own tools and the operation catalog.
-- [How find works](https://vitoramaral10.github.io/cloudflare-mcp/search): ranking, guides, Portuguese, evaluation.
-- [Running in production](https://vitoramaral10.github.io/cloudflare-mcp/operations): Docker, memory, the vector cache, updating the catalog.
-- [Architecture](https://vitoramaral10.github.io/cloudflare-mcp/architecture): how the pieces fit.
+- [Getting started](https://cloudflare-mcp.vitormelo.dev.br/getting-started): token, server, client, semantic search.
+- [Using the tools](https://cloudflare-mcp.vitormelo.dev.br/usage): naming, arguments, `find` and `call`, a starter tool set.
+- [Tools](https://cloudflare-mcp.vitormelo.dev.br/tools): the own tools and the operation catalog.
+- [How find works](https://cloudflare-mcp.vitormelo.dev.br/search): ranking, guides, Portuguese, evaluation.
+- [Running in production](https://cloudflare-mcp.vitormelo.dev.br/operations): Docker, memory, the vector cache, updating the catalog.
+- [Architecture](https://cloudflare-mcp.vitormelo.dev.br/architecture): how the pieces fit.
 
 ## Contributing
 

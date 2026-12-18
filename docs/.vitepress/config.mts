@@ -6,16 +6,16 @@ export default defineConfig({
   title: 'cloudflare-mcp',
   description: 'The whole Cloudflare API as MCP tools, and a search that finds the right one. An unofficial MCP server in one Go binary.',
   // Served from GitHub Pages under the repository's name.
-  base: '/cloudflare-mcp/',
+  base: '/',
   cleanUrls: true,
   lastUpdated: true,
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/cloudflare-mcp/logo.svg' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
     ['meta', { name: 'theme-color', content: '#5b6cf0' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:title', content: 'cloudflare-mcp: the whole Cloudflare API as MCP tools' }],
     ['meta', { property: 'og:description', content: 'One tool per Cloudflare API operation, plus find and call: a search that picks the right operation, even in Portuguese.' }],
-    ['meta', { property: 'og:image', content: 'https://vitoramaral10.github.io/cloudflare-mcp/social-preview.png' }],
+    ['meta', { property: 'og:image', content: 'https://cloudflare-mcp.vitormelo.dev.br/social-preview.png' }],
   ],
   themeConfig: {
     logo: '/logo.svg',
