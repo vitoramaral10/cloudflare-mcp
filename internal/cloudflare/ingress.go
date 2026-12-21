@@ -7,18 +7,39 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"slices"
+	"strings"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// upsertRule puts the rule before the catch-all, or replaces the rule with the same hostname+path.
-// It returns true if it replaced an existing one.
+// covers reports whether rule a takes every request rule b would match (cloudflared uses the first match).
+func covers(a, b map[string]any) bool {
+	ah, bh := str(a["hostname"]), str(b["hostname"])
+	host := ah == "" || ah == "*" || ah == bh || (strings.HasPrefix(ah, "*.") && strings.HasSuffix(bh, ah[1:]))
+	ap := str(a["path"])
+	return host && (ap == "" || ap == str(b["path"]))
+}
+
+// firstCovering returns the index of the first rule that would take the requests of rule, or len(rules).
+func firstCovering(rules []any, rule map[string]any) int {
+	for i, r := range rules {
+		if m, _ := r.(map[string]any); covers(m, rule) {
+			return i
+		}
+	}
+	return len(rules)
+}
+
+// upsertRule puts the rule before the first rule that would shadow it, or before the catch-all. A rule
+// with the same hostname+path is replaced, and moved up if a rule before it shadows it. It returns true
+// if it replaced an existing one.
 func upsertRule(ingress []any, rule map[string]any) ([]any, bool, error) {
 	for i, r := range ingress {
 		m, _ := r.(map[string]any)
 		if m["hostname"] == rule["hostname"] && str(m["path"]) == str(rule["path"]) {
-			ingress[i] = rule
-			return ingress, true, nil
+			at := firstCovering(ingress[:i], rule)
+			return slices.Insert(slices.Delete(slices.Clone(ingress), i, i+1), at, any(rule)), true, nil
 		}
 	}
 	n := len(ingress)
@@ -29,8 +50,7 @@ func upsertRule(ingress []any, rule map[string]any) ([]any, bool, error) {
 	if str(last["hostname"]) != "" {
 		return nil, false, errors.New("the last ingress rule is not a catch-all; fix the config first")
 	}
-	out := append(append(append([]any{}, ingress[:n-1]...), rule), ingress[n-1])
-	return out, false, nil
+	return slices.Insert(slices.Clone(ingress), firstCovering(ingress[:n-1], rule), any(rule)), false, nil
 }
 
 // removeRule drops the rule with the same hostname+path.
@@ -92,10 +112,28 @@ func (c *Client) ensureCNAME(ctx context.Context, hostname, tunnel string) (stri
 	return "CNAME created → " + target, nil
 }
 
+// editIngress reads, changes and writes back the tunnel ingress as one step, so concurrent calls do not drop each other's rules.
+func (c *Client) editIngress(ctx context.Context, account, tunnel string, edit func([]any) ([]any, error)) error {
+	c.ingressMu.Lock()
+	defer c.ingressMu.Unlock()
+	cfg, err := c.tunnelConfig(ctx, account, tunnel)
+	if err != nil {
+		return err
+	}
+	ingress, _ := cfg["ingress"].([]any)
+	ingress, err = edit(ingress)
+	if err != nil {
+		return err
+	}
+	cfg["ingress"] = ingress
+	_, err = c.Do(ctx, http.MethodPut, fmt.Sprintf("/accounts/%s/cfd_tunnel/%s/configurations", account, tunnel), nil, map[string]any{"config": cfg})
+	return err
+}
+
 func registerIngress(s *mcp.Server, c *Client) {
 	s.AddTool(&mcp.Tool{
 		Name: "tunnel_route_add",
-		Description: "Publishes a hostname on a tunnel: inserts the ingress rule before the catch-all (or replaces the one with the same hostname/path) " +
+		Description: "Publishes a hostname on a tunnel: inserts the ingress rule before the first rule that would shadow it, or before the catch-all (or replaces the one with the same hostname/path, moving it up if an earlier rule shadows it) " +
 			"and, with create_dns=true, creates the proxied CNAME to <tunnel>.cfargotunnel.com. Only for tunnels with a remote config.",
 		InputSchema: schemaFor([]param{pAccount, pTunnel,
 			{Name: "hostname", Type: "string", Desc: "Public hostname (e.g. app.example.com)", Required: true},
@@ -122,10 +160,6 @@ func registerIngress(s *mcp.Server, c *Client) {
 		if host == "" || service == "" {
 			return result(nil, errors.New("hostname and service are required"))
 		}
-		cfg, err := c.tunnelConfig(ctx, account, tunnel)
-		if err != nil {
-			return result(nil, err)
-		}
 		rule := map[string]any{"hostname": host, "service": service}
 		if p := str(args["path"]); p != "" {
 			rule["path"] = p
@@ -133,13 +167,13 @@ func registerIngress(s *mcp.Server, c *Client) {
 		if o, ok := args["origin_request"].(map[string]any); ok {
 			rule["originRequest"] = o
 		}
-		ingress, _ := cfg["ingress"].([]any)
-		ingress, replaced, err := upsertRule(ingress, rule)
+		var replaced bool
+		err = c.editIngress(ctx, account, tunnel, func(ingress []any) ([]any, error) {
+			out, r, err := upsertRule(ingress, rule)
+			replaced = r
+			return out, err
+		})
 		if err != nil {
-			return result(nil, err)
-		}
-		cfg["ingress"] = ingress
-		if _, err := c.Do(ctx, http.MethodPut, fmt.Sprintf("/accounts/%s/cfd_tunnel/%s/configurations", account, tunnel), nil, map[string]any{"config": cfg}); err != nil {
 			return result(nil, err)
 		}
 		msg := "rule added"
@@ -177,17 +211,14 @@ func registerIngress(s *mcp.Server, c *Client) {
 		if err != nil {
 			return result(nil, err)
 		}
-		cfg, err := c.tunnelConfig(ctx, account, tunnel)
+		err = c.editIngress(ctx, account, tunnel, func(ingress []any) ([]any, error) {
+			out, found := removeRule(ingress, str(args["hostname"]), str(args["path"]))
+			if !found {
+				return nil, fmt.Errorf("no rule for %s on the tunnel", str(args["hostname"]))
+			}
+			return out, nil
+		})
 		if err != nil {
-			return result(nil, err)
-		}
-		ingress, _ := cfg["ingress"].([]any)
-		ingress, found := removeRule(ingress, str(args["hostname"]), str(args["path"]))
-		if !found {
-			return result(nil, fmt.Errorf("no rule for %s on the tunnel", str(args["hostname"])))
-		}
-		cfg["ingress"] = ingress
-		if _, err := c.Do(ctx, http.MethodPut, fmt.Sprintf("/accounts/%s/cfd_tunnel/%s/configurations", account, tunnel), nil, map[string]any{"config": cfg}); err != nil {
 			return result(nil, err)
 		}
 		return textResult("rule removed"), nil
