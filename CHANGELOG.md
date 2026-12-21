@@ -3,6 +3,15 @@
 Notable changes, newest first. The format follows [Keep a Changelog](https://keepachangelog.com),
 and versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Fixed
+- `tunnel_route_add` and `tunnel_route_remove` no longer drop each other's rules when called at the same
+  time: the read, change and write of the tunnel config now run as one step.
+- `tunnel_route_add` puts the rule before the first rule that would shadow it (the same hostname without a
+  path, or a wildcard), instead of always before the catch-all, where it never received traffic. Replacing a rule that an
+  earlier rule already shadows moves it up too.
+
 ## [0.7.0] - 2026-11-07
 
 First public release.
