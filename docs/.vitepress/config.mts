@@ -4,7 +4,7 @@ const repo = 'https://github.com/vitoramaral10/cloudflare-mcp'
 
 export default defineConfig({
   title: 'cloudflare-mcp',
-  description: 'The whole Cloudflare API as MCP tools, and a search that finds the right one. An unofficial MCP server in one Go binary.',
+  description: 'The whole Cloudflare API as MCP tools, and a search that finds the right one. An unofficial MCP server in one Rust binary.',
   // Served from GitHub Pages under the repository's name.
   base: '/',
   cleanUrls: true,

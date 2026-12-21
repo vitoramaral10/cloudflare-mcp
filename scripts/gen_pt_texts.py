@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generates, for each catalog operation, the Portuguese text the find search indexes.
 
-    --kind descriptions  one sentence about the task  -> internal/cloudflare/descriptions_pt.json {name: sentence}
-    --kind queries       5 user requests              -> internal/cloudflare/queries_pt.json {name: [requests]}
+    --kind descriptions  one sentence about the task  -> data/descriptions_pt.json {name: sentence}
+    --kind queries       5 user requests              -> data/queries_pt.json {name: [requests]}
 
 Uses the `claude` CLI (Haiku) in batches. Resumable: only asks for the operations still missing.
 Run again after regenerating the catalog; removed operations are dropped.
@@ -18,9 +18,9 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CATALOG = ROOT / "internal/cloudflare/catalog.json.gz"
-OUTPUTS = {"descriptions": ROOT / "internal/cloudflare/descriptions_pt.json",
-           "queries": ROOT / "internal/cloudflare/queries_pt.json"}
+CATALOG = ROOT / "data/catalog.json.gz"
+OUTPUTS = {"descriptions": ROOT / "data/descriptions_pt.json",
+           "queries": ROOT / "data/queries_pt.json"}
 
 PROMPT = """Você recebe operações da API da Cloudflare (nome, método, caminho, tags, descrição em inglês).
 Para cada uma, escreva UMA frase em português do Brasil, de 8 a 25 palavras, dizendo para que

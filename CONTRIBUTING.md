@@ -4,17 +4,17 @@ Issues and pull requests are welcome. For a change bigger than a bug fix, open a
 
 ## Setup
 
-You need Go 1.27 or newer. The catalog is committed, so a plain build works offline:
+You need Rust 1.90 or newer. The catalog is committed, so the build only downloads crates:
 
 ```sh
-go build ./...
-go test ./...
+cargo build
+cargo test
 ```
 
 To run the server:
 
 ```sh
-CLOUDFLARE_API_TOKEN=... ADDR=127.0.0.1:8080 go run ./cmd/cloudflare-mcp
+CLOUDFLARE_API_TOKEN=... ADDR=127.0.0.1:8080 cargo run --release
 ```
 
 A read-only token (the *Read all resources* template) is enough to try every `GET` operation without risk.
@@ -24,14 +24,14 @@ A read-only token (the *Read all resources* template) is enough to try every `GE
 CI runs these and builds the Docker image:
 
 ```sh
-gofmt -l .        # must print nothing
-go vet ./...
-go test ./...
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
 ```
 
 ## Changing the search
 
-`find` is measured, so a change to the glossary, the guides, the ranking or the indexed text should come with numbers. The request sets live in `internal/cloudflare/testdata`:
+`find` is measured, so a change to the glossary, the guides, the ranking or the indexed text should come with numbers. The request sets live in `tests/data`:
 
 | File | |
 |---|---|
@@ -39,11 +39,11 @@ go test ./...
 | `eval_holdout_en.json` | Requests as a model writes them: English, Cloudflare terms. |
 | `eval_holdout_pt1.json` … `pt3.json` | Raw Portuguese requests, written before the changes they measure. |
 
-Keyword-only scores run with `go test`. For hybrid scores, start an embedding server with bge-m3 and point the test at it and at a cache directory (the first run computes the vectors):
+Keyword-only scores run with `cargo test`, which fails if they drop. For hybrid scores, start an embedding server with bge-m3 and point the test at it and at a cache directory (the first run computes the vectors):
 
 ```sh
-EVAL_EMBED_URL=http://127.0.0.1:8081 EVAL_CACHE_DIR=$PWD/cache EVAL_K="5 10" \
-  go test -count=1 -timeout 60m -run 'TestFindEval$' -v ./internal/cloudflare
+EVAL_EMBED_URL=http://127.0.0.1:8081 EVAL_CACHE_DIR=$PWD/cache \
+  cargo test --release --test eval -- --nocapture
 ```
 
 Please don't tune against the holdout sets. If you need to look at their misses, add a new holdout set written before your change and report on it.
@@ -54,6 +54,6 @@ See [Running in production → Updating the catalog](https://vitoramaral10.githu
 
 ## Style
 
-- Standard Go formatting and idioms; keep functions small and the code close to what it does.
+- Standard Rust formatting (`cargo fmt`) and idioms; keep functions small and the code close to what it does.
 - Tool descriptions are read by models: say what the tool does, what the arguments accept, and what to do when it fails.
 - Comments say *why*, not *what*.

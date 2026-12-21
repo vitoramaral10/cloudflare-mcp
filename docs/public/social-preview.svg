@@ -35,7 +35,7 @@
       <rect x="720" y="408" width="170" height="48" rx="24" fill="#18204a" stroke="#34408a"/>
       <text x="805" y="440" fill="#cfd6ff" text-anchor="middle">find + call</text>
       <rect x="906" y="408" width="236" height="48" rx="24" fill="#18204a" stroke="#34408a"/>
-      <text x="1024" y="440" fill="#cfd6ff" text-anchor="middle">Go · one binary</text>
+      <text x="1024" y="440" fill="#cfd6ff" text-anchor="middle">Rust · one binary</text>
     </g>
     <text x="472" y="520" fill="#7681b8" font-size="21">Unofficial · not affiliated with Cloudflare, Inc. · MIT</text>
   </g>

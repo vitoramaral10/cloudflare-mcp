@@ -2,5 +2,7 @@
 docs
 scripts
 cache
+target
+tests
 /cloudflare-mcp
 /cloudflare-mcp-*

@@ -1,0 +1,1353 @@
+{
+ "responses": {
+  "GET /accounts": {
+   "status": 200,
+   "json": {
+    "success": true,
+    "errors": [],
+    "result": [
+     {
+      "id": "acc1",
+      "name": "Main"
+     }
+    ]
+   }
+  },
+  "GET /zones?name=example.com": {
+   "status": 200,
+   "json": {
+    "success": true,
+    "errors": [],
+    "result": [
+     {
+      "id": "0123456789abcdef0123456789abcdef"
+     }
+    ]
+   }
+  },
+  "GET /zones?name=missing.dev": {
+   "status": 200,
+   "json": {
+    "success": true,
+    "errors": [],
+    "result": []
+   }
+  },
+  "GET /zones?name=app.example.com": {
+   "status": 200,
+   "json": {
+    "success": true,
+    "errors": [],
+    "result": []
+   }
+  },
+  "GET /zones?name=new.example.com": {
+   "status": 200,
+   "json": {
+    "success": true,
+    "errors": [],
+    "result": []
+   }
+  },
+  "GET /zones?name=taken.example.com": {
+   "status": 200,
+   "json": {
+    "success": true,
+    "errors": [],
+    "result": []
+   }
+  },
+  "GET /accounts/acc1/cfd_tunnel?is_deleted=false&name=home": {
+   "status": 200,
+   "json": {
+    "success": true,
+    "errors": [],
+    "result": [
+     {
+      "id": "11111111-2222-3333-4444-555555555555"
+     }
+    ]
+   }
+  },
+  "GET /accounts/acc1/cfd_tunnel?is_deleted=false&name=local": {
+   "status": 200,
+   "json": {
+    "success": true,
+    "errors": [],
+    "result": [
+     {
+      "id": "11111111-2222-3333-4444-555555555559"
+     }
+    ]
+   }
+  },
+  "GET /accounts/acc1/cfd_tunnel/11111111-2222-3333-4444-555555555555/configurations": {
+   "status": 200,
+   "json": {
+    "success": true,
+    "errors": [],
+    "result": {
+     "config": {
+      "warp-routing": {
+       "enabled": true
+      },
+      "ingress": [
+       {
+        "hostname": "b.example.com",
+        "service": "http://b"
+       },
+       {
+        "hostname": "*.example.com",
+        "service": "http://w",
+        "originRequest": {
+         "noTLSVerify": true
+        }
+       },
+       {
+        "service": "http_status:404"
+       }
+      ]
+     }
+    }
+   }
+  },
+  "GET /accounts/acc1/cfd_tunnel/11111111-2222-3333-4444-555555555559/configurations": {
+   "status": 200,
+   "json": {
+    "success": true,
+    "errors": [],
+    "result": {
+     "config": null
+    }
+   }
+  },
+  "GET /zones/0123456789abcdef0123456789abcdef/dns_records?name=app.example.com": {
+   "status": 200,
+   "json": {
+    "success": true,
+    "errors": [],
+    "result": []
+   }
+  },
+  "GET /zones/0123456789abcdef0123456789abcdef/dns_records?name=b.example.com": {
+   "status": 200,
+   "json": {
+    "success": true,
+    "errors": [],
+    "result": [
+     {
+      "id": "r",
+      "type": "CNAME",
+      "content": "11111111-2222-3333-4444-555555555555.cfargotunnel.com"
+     }
+    ]
+   }
+  },
+  "GET /zones/0123456789abcdef0123456789abcdef/dns_records?name=taken.example.com": {
+   "status": 200,
+   "json": {
+    "success": true,
+    "errors": [],
+    "result": [
+     {
+      "id": "r",
+      "type": "A",
+      "content": "1.2.3.4"
+     }
+    ]
+   }
+  },
+  "GET /zones/0123456789abcdef0123456789abcdef/dns_records?per_page=2": {
+   "status": 200,
+   "json": {
+    "success": true,
+    "errors": [],
+    "result": [
+     {
+      "id": "z",
+      "name": "é <b> & c",
+      "ttl": 1,
+      "x": 1.5
+     }
+    ],
+    "result_info": {
+     "page": 1,
+     "total_count": 9
+    }
+   }
+  },
+  "GET /zones/0123456789abcdef0123456789abcdef/settings/ssl": {
+   "status": 403,
+   "json": {
+    "success": false,
+    "errors": [
+     {
+      "code": 9109,
+      "message": "Unauthorized"
+     },
+     {
+      "code": 1,
+      "message": "two"
+     }
+    ],
+    "result": null
+   }
+  },
+  "GET /plain": {
+   "status": 200,
+   "raw": "export default {}"
+  },
+  "GET /broken": {
+   "status": 502,
+   "raw": "<html>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "GET /soft": {
+   "status": 200,
+   "json": {
+    "success": false,
+    "errors": [],
+    "result": null
+   }
+  },
+  "GET /accounts/acc1/cfd_tunnel/11111111-2222-3333-4444-555555555550/configurations": {
+   "status": 200,
+   "raw": "<html>"
+  }
+ },
+ "calls": [
+  {
+   "args": {
+    "per_page": 2,
+    "zone_id": "example.com"
+   },
+   "is_error": false,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/zones",
+     "query": {
+      "name": [
+       "example.com"
+      ]
+     },
+     "type": ""
+    },
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/zones/0123456789abcdef0123456789abcdef/dns_records",
+     "query": {
+      "per_page": [
+       "2"
+      ]
+     },
+     "type": ""
+    }
+   ],
+   "text": {
+    "result": [
+     {
+      "id": "z",
+      "name": "é <b> & c",
+      "ttl": 1,
+      "x": 1.5
+     }
+    ],
+    "result_info": {
+     "page": 1,
+     "total_count": 9
+    }
+   },
+   "tool": "dns_records_list"
+  },
+  {
+   "args": {
+    "name": {
+     "exact": "a.example.com"
+    },
+    "proxied": true,
+    "type": "CNAME",
+    "zone_id": "0123456789abcdef0123456789abcdef"
+   },
+   "is_error": false,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/zones/0123456789abcdef0123456789abcdef/dns_records",
+     "query": {
+      "name.exact": [
+       "a.example.com"
+      ],
+      "proxied": [
+       "true"
+      ],
+      "type": [
+       "CNAME"
+      ]
+     },
+     "type": ""
+    }
+   ],
+   "text": {
+    "result": {
+     "ok": true
+    }
+   },
+   "tool": "dns_records_list"
+  },
+  {
+   "args": {
+    "zone_id": "missing.dev"
+   },
+   "is_error": true,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/zones",
+     "query": {
+      "name": [
+       "missing.dev"
+      ]
+     },
+     "type": ""
+    }
+   ],
+   "text": "zone missing.dev not found",
+   "tool": "dns_records_list"
+  },
+  {
+   "args": {},
+   "is_error": true,
+   "requests": [],
+   "text": "zone parameter is required (zone name or id)",
+   "tool": "dns_records_list"
+  },
+  {
+   "args": {
+    "content": "1.2.3.4",
+    "name": "a",
+    "proxied": false,
+    "ttl": 3600,
+    "type": "A",
+    "zone_id": "EXAMPLE.com "
+   },
+   "is_error": false,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": {
+      "content": "1.2.3.4",
+      "name": "a",
+      "proxied": false,
+      "ttl": 3600,
+      "type": "A"
+     },
+     "method": "POST",
+     "path": "/zones/0123456789abcdef0123456789abcdef/dns_records",
+     "query": {},
+     "type": "application/json"
+    }
+   ],
+   "text": {
+    "result": {
+     "ok": true
+    }
+   },
+   "tool": "dns_records_create"
+  },
+  {
+   "args": {
+    "zone_id": "0123456789abcdef0123456789abcdef"
+   },
+   "is_error": true,
+   "requests": [],
+   "text": "parameter dns_record_id is required",
+   "tool": "dns_records_get"
+  },
+  {
+   "args": {
+    "dns_record_id": "a/b c?d",
+    "zone_id": "0123456789abcdef0123456789abcdef"
+   },
+   "is_error": false,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/zones/0123456789abcdef0123456789abcdef/dns_records/a%2Fb%20c%3Fd",
+     "query": {},
+     "type": ""
+    }
+   ],
+   "text": {
+    "result": {
+     "ok": true
+    }
+   },
+   "tool": "dns_records_get"
+  },
+  {
+   "args": {
+    "setting_id": "ssl",
+    "zone_id": "0123456789abcdef0123456789abcdef"
+   },
+   "is_error": true,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/zones/0123456789abcdef0123456789abcdef/settings/ssl",
+     "query": {},
+     "type": ""
+    }
+   ],
+   "text": "Cloudflare HTTP 403: 9109: Unauthorized; 1: two (the token may lack the required permission for this resource)",
+   "tool": "zones_settings_get"
+  },
+  {
+   "args": {
+    "files": [
+     "https://example.com/a"
+    ],
+    "zone_id": "0123456789abcdef0123456789abcdef"
+   },
+   "is_error": false,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": {
+      "files": [
+       "https://example.com/a"
+      ]
+     },
+     "method": "POST",
+     "path": "/zones/0123456789abcdef0123456789abcdef/purge_cache",
+     "query": {},
+     "type": "application/json"
+    }
+   ],
+   "text": {
+    "result": {
+     "ok": true
+    }
+   },
+   "tool": "cache_purge"
+  },
+  {
+   "args": {
+    "tunnel_id": "home"
+   },
+   "is_error": false,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/accounts",
+     "query": {},
+     "type": ""
+    },
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/accounts/acc1/cfd_tunnel",
+     "query": {
+      "is_deleted": [
+       "false"
+      ],
+      "name": [
+       "home"
+      ]
+     },
+     "type": ""
+    },
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/accounts/acc1/cfd_tunnel/11111111-2222-3333-4444-555555555555/configurations",
+     "query": {},
+     "type": ""
+    }
+   ],
+   "text": {
+    "result": {
+     "config": {
+      "ingress": [
+       {
+        "hostname": "b.example.com",
+        "service": "http://b"
+       },
+       {
+        "hostname": "*.example.com",
+        "originRequest": {
+         "noTLSVerify": true
+        },
+        "service": "http://w"
+       },
+       {
+        "service": "http_status:404"
+       }
+      ],
+      "warp-routing": {
+       "enabled": true
+      }
+     }
+    }
+   },
+   "tool": "tunnels_config_get"
+  },
+  {
+   "args": {
+    "account_id": "other",
+    "tunnel_id": "11111111-2222-3333-4444-555555555555"
+   },
+   "is_error": false,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/accounts/other/cfd_tunnel/11111111-2222-3333-4444-555555555555/configurations",
+     "query": {},
+     "type": ""
+    }
+   ],
+   "text": {
+    "result": {
+     "ok": true
+    }
+   },
+   "tool": "tunnels_config_get"
+  },
+  {
+   "args": {
+    "match": "any",
+    "status": "active"
+   },
+   "is_error": false,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/zones",
+     "query": {
+      "match": [
+       "any"
+      ],
+      "status": [
+       "active"
+      ]
+     },
+     "type": ""
+    }
+   ],
+   "text": {
+    "result": {
+     "ok": true
+    }
+   },
+   "tool": "zones_list"
+  },
+  {
+   "args": {
+    "hostname": "app.example.com",
+    "service": "http://app:8080",
+    "tunnel": "home"
+   },
+   "is_error": false,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/accounts/acc1/cfd_tunnel/11111111-2222-3333-4444-555555555555/configurations",
+     "query": {},
+     "type": ""
+    },
+    {
+     "auth": "Bearer tok",
+     "body": {
+      "config": {
+       "ingress": [
+        {
+         "hostname": "b.example.com",
+         "service": "http://b"
+        },
+        {
+         "hostname": "app.example.com",
+         "service": "http://app:8080"
+        },
+        {
+         "hostname": "*.example.com",
+         "originRequest": {
+          "noTLSVerify": true
+         },
+         "service": "http://w"
+        },
+        {
+         "service": "http_status:404"
+        }
+       ],
+       "warp-routing": {
+        "enabled": true
+       }
+      }
+     },
+     "method": "PUT",
+     "path": "/accounts/acc1/cfd_tunnel/11111111-2222-3333-4444-555555555555/configurations",
+     "query": {},
+     "type": "application/json"
+    },
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/zones",
+     "query": {
+      "name": [
+       "app.example.com"
+      ]
+     },
+     "type": ""
+    },
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/zones/0123456789abcdef0123456789abcdef/dns_records",
+     "query": {
+      "name": [
+       "app.example.com"
+      ]
+     },
+     "type": ""
+    },
+    {
+     "auth": "Bearer tok",
+     "body": {
+      "content": "11111111-2222-3333-4444-555555555555.cfargotunnel.com",
+      "name": "app.example.com",
+      "proxied": true,
+      "type": "CNAME"
+     },
+     "method": "POST",
+     "path": "/zones/0123456789abcdef0123456789abcdef/dns_records",
+     "query": {},
+     "type": "application/json"
+    }
+   ],
+   "text": "rule added; CNAME created → 11111111-2222-3333-4444-555555555555.cfargotunnel.com",
+   "tool": "tunnel_route_add"
+  },
+  {
+   "args": {
+    "hostname": "b.example.com",
+    "origin_request": {
+     "noTLSVerify": true
+    },
+    "path": "/x",
+    "service": "http://b2",
+    "tunnel": "home"
+   },
+   "is_error": false,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/accounts/acc1/cfd_tunnel/11111111-2222-3333-4444-555555555555/configurations",
+     "query": {},
+     "type": ""
+    },
+    {
+     "auth": "Bearer tok",
+     "body": {
+      "config": {
+       "ingress": [
+        {
+         "hostname": "b.example.com",
+         "originRequest": {
+          "noTLSVerify": true
+         },
+         "path": "/x",
+         "service": "http://b2"
+        },
+        {
+         "hostname": "b.example.com",
+         "service": "http://b"
+        },
+        {
+         "hostname": "*.example.com",
+         "originRequest": {
+          "noTLSVerify": true
+         },
+         "service": "http://w"
+        },
+        {
+         "service": "http_status:404"
+        }
+       ],
+       "warp-routing": {
+        "enabled": true
+       }
+      }
+     },
+     "method": "PUT",
+     "path": "/accounts/acc1/cfd_tunnel/11111111-2222-3333-4444-555555555555/configurations",
+     "query": {},
+     "type": "application/json"
+    },
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/zones",
+     "query": {
+      "name": [
+       "b.example.com"
+      ]
+     },
+     "type": ""
+    },
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/zones/0123456789abcdef0123456789abcdef/dns_records",
+     "query": {
+      "name": [
+       "b.example.com"
+      ]
+     },
+     "type": ""
+    }
+   ],
+   "text": "rule added; CNAME already existed",
+   "tool": "tunnel_route_add"
+  },
+  {
+   "args": {
+    "hostname": "taken.example.com",
+    "service": "http://t",
+    "tunnel": "home"
+   },
+   "is_error": false,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/accounts/acc1/cfd_tunnel/11111111-2222-3333-4444-555555555555/configurations",
+     "query": {},
+     "type": ""
+    },
+    {
+     "auth": "Bearer tok",
+     "body": {
+      "config": {
+       "ingress": [
+        {
+         "hostname": "b.example.com",
+         "service": "http://b"
+        },
+        {
+         "hostname": "taken.example.com",
+         "service": "http://t"
+        },
+        {
+         "hostname": "*.example.com",
+         "originRequest": {
+          "noTLSVerify": true
+         },
+         "service": "http://w"
+        },
+        {
+         "service": "http_status:404"
+        }
+       ],
+       "warp-routing": {
+        "enabled": true
+       }
+      }
+     },
+     "method": "PUT",
+     "path": "/accounts/acc1/cfd_tunnel/11111111-2222-3333-4444-555555555555/configurations",
+     "query": {},
+     "type": "application/json"
+    },
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/zones",
+     "query": {
+      "name": [
+       "taken.example.com"
+      ]
+     },
+     "type": ""
+    },
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/zones/0123456789abcdef0123456789abcdef/dns_records",
+     "query": {
+      "name": [
+       "taken.example.com"
+      ]
+     },
+     "type": ""
+    }
+   ],
+   "text": "rule added; ingress saved, but DNS failed: a A record already exists for taken.example.com pointing to 1.2.3.4: change it with dns_records_edit",
+   "tool": "tunnel_route_add"
+  },
+  {
+   "args": {
+    "hostname": "n.other.org",
+    "service": "http://t",
+    "tunnel": "home"
+   },
+   "is_error": false,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/accounts/acc1/cfd_tunnel/11111111-2222-3333-4444-555555555555/configurations",
+     "query": {},
+     "type": ""
+    },
+    {
+     "auth": "Bearer tok",
+     "body": {
+      "config": {
+       "ingress": [
+        {
+         "hostname": "b.example.com",
+         "service": "http://b"
+        },
+        {
+         "hostname": "*.example.com",
+         "originRequest": {
+          "noTLSVerify": true
+         },
+         "service": "http://w"
+        },
+        {
+         "hostname": "n.other.org",
+         "service": "http://t"
+        },
+        {
+         "service": "http_status:404"
+        }
+       ],
+       "warp-routing": {
+        "enabled": true
+       }
+      }
+     },
+     "method": "PUT",
+     "path": "/accounts/acc1/cfd_tunnel/11111111-2222-3333-4444-555555555555/configurations",
+     "query": {},
+     "type": "application/json"
+    },
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/zones",
+     "query": {
+      "name": [
+       "n.other.org"
+      ]
+     },
+     "type": ""
+    },
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/zones",
+     "query": {
+      "name": [
+       "other.org"
+      ]
+     },
+     "type": ""
+    }
+   ],
+   "text": "rule added; ingress saved, but DNS failed: no zone in the account covers n.other.org",
+   "tool": "tunnel_route_add"
+  },
+  {
+   "args": {
+    "create_dns": false,
+    "hostname": "q.example.com",
+    "service": "http://t",
+    "tunnel": "home"
+   },
+   "is_error": false,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/accounts/acc1/cfd_tunnel/11111111-2222-3333-4444-555555555555/configurations",
+     "query": {},
+     "type": ""
+    },
+    {
+     "auth": "Bearer tok",
+     "body": {
+      "config": {
+       "ingress": [
+        {
+         "hostname": "b.example.com",
+         "service": "http://b"
+        },
+        {
+         "hostname": "q.example.com",
+         "service": "http://t"
+        },
+        {
+         "hostname": "*.example.com",
+         "originRequest": {
+          "noTLSVerify": true
+         },
+         "service": "http://w"
+        },
+        {
+         "service": "http_status:404"
+        }
+       ],
+       "warp-routing": {
+        "enabled": true
+       }
+      }
+     },
+     "method": "PUT",
+     "path": "/accounts/acc1/cfd_tunnel/11111111-2222-3333-4444-555555555555/configurations",
+     "query": {},
+     "type": "application/json"
+    }
+   ],
+   "text": "rule added",
+   "tool": "tunnel_route_add"
+  },
+  {
+   "args": {
+    "hostname": "q.example.com",
+    "tunnel": "home"
+   },
+   "is_error": true,
+   "requests": [],
+   "text": "hostname and service are required",
+   "tool": "tunnel_route_add"
+  },
+  {
+   "args": {
+    "hostname": "q.example.com",
+    "service": "x",
+    "tunnel": "local"
+   },
+   "is_error": true,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/accounts/acc1/cfd_tunnel",
+     "query": {
+      "is_deleted": [
+       "false"
+      ],
+      "name": [
+       "local"
+      ]
+     },
+     "type": ""
+    },
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/accounts/acc1/cfd_tunnel/11111111-2222-3333-4444-555555555559/configurations",
+     "query": {},
+     "type": ""
+    }
+   ],
+   "text": "the tunnel has no remote config (it is managed by a local file, config_src=local)",
+   "tool": "tunnel_route_add"
+  },
+  {
+   "args": {
+    "hostname": "q.example.com",
+    "service": "x"
+   },
+   "is_error": true,
+   "requests": [],
+   "text": "tunnel parameter is required (name or id)",
+   "tool": "tunnel_route_add"
+  },
+  {
+   "args": {
+    "hostname": "b.example.com",
+    "tunnel": "home"
+   },
+   "is_error": false,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/accounts/acc1/cfd_tunnel/11111111-2222-3333-4444-555555555555/configurations",
+     "query": {},
+     "type": ""
+    },
+    {
+     "auth": "Bearer tok",
+     "body": {
+      "config": {
+       "ingress": [
+        {
+         "hostname": "*.example.com",
+         "originRequest": {
+          "noTLSVerify": true
+         },
+         "service": "http://w"
+        },
+        {
+         "service": "http_status:404"
+        }
+       ],
+       "warp-routing": {
+        "enabled": true
+       }
+      }
+     },
+     "method": "PUT",
+     "path": "/accounts/acc1/cfd_tunnel/11111111-2222-3333-4444-555555555555/configurations",
+     "query": {},
+     "type": "application/json"
+    }
+   ],
+   "text": "rule removed",
+   "tool": "tunnel_route_remove"
+  },
+  {
+   "args": {
+    "hostname": "zz.example.com",
+    "tunnel": "home"
+   },
+   "is_error": true,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/accounts/acc1/cfd_tunnel/11111111-2222-3333-4444-555555555555/configurations",
+     "query": {},
+     "type": ""
+    }
+   ],
+   "text": "no rule for zz.example.com on the tunnel",
+   "tool": "tunnel_route_remove"
+  },
+  {
+   "args": {
+    "method": "get",
+    "path": "/zones/{zone}/email/routing/rules",
+    "query": {
+     "page": 1,
+     "tag": [
+      "a",
+      "b"
+     ]
+    },
+    "zone": "example.com"
+   },
+   "is_error": false,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/zones/0123456789abcdef0123456789abcdef/email/routing/rules",
+     "query": {
+      "page": [
+       "1"
+      ],
+      "tag": [
+       "a",
+       "b"
+      ]
+     },
+     "type": ""
+    }
+   ],
+   "text": {
+    "result": {
+     "ok": true
+    }
+   },
+   "tool": "api_request"
+  },
+  {
+   "args": {
+    "body": {
+     "a": [
+      1,
+      2.5,
+      null,
+      "é"
+     ]
+    },
+    "method": "POST",
+    "path": "/accounts/{account}/x/{tunnel}",
+    "tunnel": "home"
+   },
+   "is_error": false,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": {
+      "a": [
+       1,
+       2.5,
+       null,
+       "é"
+      ]
+     },
+     "method": "POST",
+     "path": "/accounts/acc1/x/11111111-2222-3333-4444-555555555555",
+     "query": {},
+     "type": "application/json"
+    }
+   ],
+   "text": {
+    "result": {
+     "ok": true
+    }
+   },
+   "tool": "api_request"
+  },
+  {
+   "args": {
+    "method": "GET",
+    "path": "/x/{nope}"
+   },
+   "is_error": true,
+   "requests": [],
+   "text": "parameter nope is required",
+   "tool": "api_request"
+  },
+  {
+   "args": {
+    "method": "GET",
+    "path": "/plain"
+   },
+   "is_error": false,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/plain",
+     "query": {},
+     "type": ""
+    }
+   ],
+   "text": {
+    "result": "export default {}"
+   },
+   "tool": "api_request"
+  },
+  {
+   "args": {
+    "method": "GET",
+    "path": "/broken"
+   },
+   "is_error": true,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/broken",
+     "query": {},
+     "type": ""
+    }
+   ],
+   "text": "HTTP 502: <html>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+   "tool": "api_request"
+  },
+  {
+   "args": {
+    "method": "GET",
+    "path": "/soft"
+   },
+   "is_error": true,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/soft",
+     "query": {},
+     "type": ""
+    }
+   ],
+   "text": "Cloudflare HTTP 200: ",
+   "tool": "api_request"
+  },
+  {
+   "args": {
+    "query": "  "
+   },
+   "is_error": true,
+   "requests": [],
+   "text": "query is required",
+   "tool": "find"
+  },
+  {
+   "args": {
+    "arguments": {
+     "dns_record_id": "abc",
+     "zone_id": "0123456789abcdef0123456789abcdef"
+    },
+    "name": "dns_records_get"
+   },
+   "is_error": false,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/zones/0123456789abcdef0123456789abcdef/dns_records/abc",
+     "query": {},
+     "type": ""
+    }
+   ],
+   "text": {
+    "result": {
+     "ok": true
+    }
+   },
+   "tool": "call"
+  },
+  {
+   "args": {
+    "arguments": {
+     "dns_record_id": "abc",
+     "zone_id": "0123456789abcdef0123456789abcdef"
+    },
+    "name": "cloudflare_dns_records_delete"
+   },
+   "is_error": false,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "DELETE",
+     "path": "/zones/0123456789abcdef0123456789abcdef/dns_records/abc",
+     "query": {},
+     "type": ""
+    }
+   ],
+   "text": {
+    "result": {
+     "ok": true
+    }
+   },
+   "tool": "call"
+  },
+  {
+   "args": {
+    "name": "nope_nope"
+   },
+   "is_error": true,
+   "requests": [],
+   "text": "operation \"nope_nope\" does not exist: use find to look up the name",
+   "tool": "call"
+  },
+  {
+   "args": {
+    "name": "zones_list"
+   },
+   "is_error": false,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/zones",
+     "query": {},
+     "type": ""
+    }
+   ],
+   "text": {
+    "result": {
+     "ok": true
+    }
+   },
+   "tool": "call"
+  },
+  {
+   "tool": "api_request",
+   "args": {
+    "method": "GET",
+    "path": "/accounts/{account_id}/y",
+    "account_id": "abc"
+   },
+   "is_error": false,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/accounts/abc/y",
+     "query": {},
+     "type": ""
+    }
+   ],
+   "text": {
+    "result": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "tool": "tunnel_route_remove",
+   "args": {
+    "hostname": "b.example.com",
+    "tunnel": "11111111-2222-3333-4444-555555555550"
+   },
+   "is_error": true,
+   "requests": [
+    {
+     "auth": "Bearer tok",
+     "body": null,
+     "method": "GET",
+     "path": "/accounts/acc1/cfd_tunnel/11111111-2222-3333-4444-555555555550/configurations",
+     "query": {},
+     "type": ""
+    }
+   ],
+   "text": "the tunnel has no remote config (it is managed by a local file, config_src=local)"
+  }
+ ]
+}

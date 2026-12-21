@@ -44,7 +44,7 @@ The tip is there because of what the numbers below show: matching a raw request 
 
 ## Measured
 
-Request sets with known answers live in `internal/cloudflare/testdata`. The holdout sets were written before the changes they measure and never used to tune the glossary or the guides; the rewritten sets are the same requests rewritten in English by Claude Haiku. Share of requests whose operation is among the results, v0.7.0, hybrid search:
+Request sets with known answers live in `tests/data`. The holdout sets were written before the changes they measure and never used to tune the glossary or the guides; the rewritten sets are the same requests rewritten in English by Claude Haiku. Share of requests whose operation is among the results, v0.7.0, hybrid search:
 
 | Set | Requests | Top 5 | Top 10 |
 |---|---:|---:|---:|
@@ -61,11 +61,11 @@ What each part contributes: on the rewritten sets, the guides add 13 to 17 point
 
 ## Running the evaluation
 
-Keyword-only scores run with every `go test`. For hybrid scores, start an embedding server with bge-m3 and point the test at it and at a cache directory:
+Keyword-only scores run with every `cargo test`, which fails if they drop. For hybrid scores, start an embedding server with bge-m3 and point the test at it and at a cache directory:
 
 ```sh
-EVAL_EMBED_URL=http://127.0.0.1:8081 EVAL_CACHE_DIR=$PWD/cache EVAL_K="5 10" \
-  go test -count=1 -timeout 60m -run 'TestFindEval$' -v ./internal/cloudflare
+EVAL_EMBED_URL=http://127.0.0.1:8081 EVAL_CACHE_DIR=$PWD/cache \
+  cargo test --release --test eval -- --nocapture
 ```
 
-`EVAL_K` prints scores for several cutoffs; without it the test lists every miss. `EVAL_FILES` points it at other request sets. If you change the search, report before and after on the holdout sets, and write a new holdout set before you look at the misses of an existing one.
+It lists every miss in the top 5, and the top 5 and top 10 scores of each set. If you change the search, report before and after on the holdout sets, and write a new holdout set before you look at the misses of an existing one.

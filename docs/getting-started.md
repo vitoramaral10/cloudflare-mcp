@@ -23,10 +23,10 @@ docker run -d --name cloudflare-mcp -p 127.0.0.1:8080:8080 \
   ghcr.io/vitoramaral10/cloudflare-mcp:latest
 ```
 
-Or with Go 1.27+:
+Or with Rust 1.90+:
 
 ```sh
-go install github.com/vitoramaral10/cloudflare-mcp/cmd/cloudflare-mcp@latest
+cargo install --locked --git https://github.com/vitoramaral10/cloudflare-mcp --bin cloudflare-mcp
 CLOUDFLARE_API_TOKEN=... MCP_BEARER=... cloudflare-mcp
 ```
 

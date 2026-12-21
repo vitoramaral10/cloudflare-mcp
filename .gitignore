@@ -2,6 +2,7 @@
 /cloudflare-mcp
 /cloudflare-mcp-*
 *.exe
+/target/
 
 # Vector cache written by CACHE_DIR when it points inside the repo
 /cache/

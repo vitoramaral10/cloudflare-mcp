@@ -23,7 +23,6 @@ services:
       MCP_BEARER: ${MCP_BEARER}
       EMBED_URL: http://embed:8080
       CACHE_DIR: /cache
-      GOMEMLIMIT: 384MiB
     volumes:
       - ./cache:/cache
     mem_limit: 448m

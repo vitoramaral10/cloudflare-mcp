@@ -6,7 +6,7 @@ titleTemplate: The whole Cloudflare API as MCP tools
 hero:
   name: cloudflare-mcp
   text: The whole Cloudflare API as MCP tools
-  tagline: Every Cloudflare API v4 operation as a typed tool, plus find and call, a search that picks the right one among 3,777. An unofficial MCP server in one Go binary.
+  tagline: Every Cloudflare API v4 operation as a typed tool, plus find and call, a search that picks the right one among 3,777. An unofficial MCP server in one Rust binary.
   image:
     src: /logo.svg
     alt: A cloud outline holding API braces
@@ -39,7 +39,7 @@ features:
     details: Each operation carries an LLM-written description and five user-style requests in Portuguese, so find ranks Portuguese queries by meaning.
   - icon: 📦
     title: One small binary
-    details: Go with the catalog embedded. Streamable HTTP, optional bearer auth, Docker images for amd64 and arm64.
+    details: Rust with the catalog embedded. Streamable HTTP, optional bearer auth, Docker images for amd64 and arm64.
 ---
 
 <div class="home-section">
