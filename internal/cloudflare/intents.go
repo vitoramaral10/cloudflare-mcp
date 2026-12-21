@@ -80,7 +80,7 @@ var guides = []guide{
 	{when: [][]string{{"dns", "record"}, {"cname"}}, ops: []string{"dns_records_create", "dns_records_edit", "dns_records_list"},
 		tip: `DNS: dns_records_list (name.exact filter) to find the id, dns_records_create / dns_records_edit to write; proxied:true routes through Cloudflare.`},
 	{when: [][]string{{"tunnel", "publish"}, {"tunnel", "service"}, {"tunnel", "hostname"}, {"tunnel", "expose"}}, ops: []string{"tunnels_config_get", "tunnels_config_update"},
-		tip: `Publishing a hostname on a tunnel: prefer the tunnel_route_add tool (inserts before the catch-all and creates the CNAME). tunnels_config_update replaces the whole config.`},
+		tip: `Publishing a hostname on a tunnel: prefer the tunnel_route_add tool (inserts it where no earlier rule shadows it and creates the CNAME). tunnels_config_update replaces the whole config.`},
 	{when: [][]string{{"access", "application"}, {"access", "app"}, {"access", "policy"}, {"access", "login"}, {"zero", "trust", "access"}}, ops: []string{"zero_trust_access_applications_create", "zero_trust_access_policies_list", "zero_trust_access_applications_list"},
 		tip: `Cloudflare Access: zero_trust_access_applications_create {type:"self_hosted", domain, name, policies:[{id, precedence}]}; reusable policies in zero_trust_access_policies_list.`},
 	{when: [][]string{{"new", "domain"}, {"new", "zone"}, {"add", "domain", "account"}, {"onboard", "domain"}}, ops: []string{"zones_create"},

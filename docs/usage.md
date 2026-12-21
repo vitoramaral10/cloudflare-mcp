@@ -52,7 +52,7 @@ tunnel_route_add { "tunnel": "home", "hostname": "app.example.com", "service": "
 → rule added; CNAME created → 9ed7….cfargotunnel.com
 ```
 
-It reads the tunnel's configuration, puts the rule before the catch-all (or replaces the rule with the same hostname and path), writes the configuration back keeping everything else, and with `create_dns` (default true) creates a proxied CNAME in the zone that covers the hostname. It refuses when the last rule is not a catch-all. If another DNS record already holds the hostname, the rule is still written and the result says the DNS step failed and why. `tunnel_route_remove` removes the rule but leaves the DNS record.
+It reads the tunnel's configuration, puts the rule before the first rule that would shadow it, or before the catch-all (or replaces the rule with the same hostname and path, moving it up if an earlier rule shadows it), writes the configuration back keeping everything else, and with `create_dns` (default true) creates a proxied CNAME in the zone that covers the hostname. It refuses when the last rule is not a catch-all. If another DNS record already holds the hostname, the rule is still written and the result says the DNS step failed and why. `tunnel_route_remove` removes the rule but leaves the DNS record.
 
 ## A starter tool set
 

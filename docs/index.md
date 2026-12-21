@@ -33,7 +33,7 @@ features:
     details: Pass example.com as zone_id and a tunnel's name as tunnel_id. The account defaults to the only one the token sees. Errors come back as text the model can act on.
   - icon: 🚇
     title: Tunnel routes in one call
-    details: tunnel_route_add inserts the ingress rule before the catch-all, writes the config back and creates the proxied CNAME. tunnel_route_remove undoes it.
+    details: tunnel_route_add inserts the ingress rule where no earlier rule shadows it, writes the config back and creates the proxied CNAME. tunnel_route_remove undoes it.
   - icon: 🇧🇷
     title: Portuguese, too
     details: Each operation carries an LLM-written description and five user-style requests in Portuguese, so find ranks Portuguese queries by meaning.

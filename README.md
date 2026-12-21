@@ -57,7 +57,7 @@ Expose the tools you use daily and reach the rest through search. Hybrid ranking
 <td valign="top">
 
 **🚇 Tunnel routes in one call**<br>
-`tunnel_route_add` reads the remote config, inserts the rule before the catch-all, writes it back and creates the proxied CNAME. `tunnel_route_remove` undoes it.
+`tunnel_route_add` reads the remote config, inserts the rule before the first rule that would shadow it, or before the catch-all, writes it back and creates the proxied CNAME. `tunnel_route_remove` undoes it.
 
 </td>
 </tr>
@@ -116,7 +116,7 @@ That gives you every operation, and `find` in keyword mode. For semantic search,
 | *3,777 operation tools* | One per Cloudflare API v4 operation, e.g. `dns_records_list`, `zones_settings_edit`, `zero_trust_access_applications_create`. Descriptions start with `[zone]`, `[account]` or `[user]`. |
 | `find` | Searches all operations for a task and returns names, descriptions, argument schemas and tips. Queries work best in English with Cloudflare terms. |
 | `call` | Runs an operation by the name `find` returned. |
-| `tunnel_route_add` | Publishes a hostname on a Cloudflare Tunnel: ingress rule before the catch-all, plus the CNAME. |
+| `tunnel_route_add` | Publishes a hostname on a Cloudflare Tunnel: ingress rule placed where no earlier rule shadows it, plus the CNAME. |
 | `tunnel_route_remove` | Removes a hostname's ingress rule. |
 | `api_request` | Raw API v4 call, for anything else (for example non-JSON bodies such as Worker uploads). |
 

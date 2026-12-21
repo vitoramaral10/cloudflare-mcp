@@ -2,9 +2,15 @@ package cloudflare
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"regexp"
 	"slices"
+	"sync"
 	"testing"
+	"time"
 )
 
 func TestUpsertRule(t *testing.T) {
@@ -22,6 +28,12 @@ func TestUpsertRule(t *testing.T) {
 		{"inserts before the catch-all", []any{map[string]any{"hostname": "b.x", "service": "http://b"}, catchAll}, map[string]any{"hostname": "a.x", "service": "http://a"}, 3, 1, false, false},
 		{"replaces the existing one", []any{map[string]any{"hostname": "a.x", "service": "http://old"}, catchAll}, map[string]any{"hostname": "a.x", "service": "http://a"}, 2, 0, true, false},
 		{"fails without a catch-all", []any{map[string]any{"hostname": "b.x", "service": "http://b"}}, map[string]any{"hostname": "a.x", "service": "http://a"}, 0, 0, false, true},
+		{"goes before a rule that shadows it by path", []any{map[string]any{"hostname": "a.x", "service": "http://old"}, catchAll}, map[string]any{"hostname": "a.x", "path": "/api", "service": "http://a"}, 3, 0, false, false},
+		{"goes before a wildcard that shadows it", []any{map[string]any{"hostname": "b.x", "service": "http://b"}, map[string]any{"hostname": "*.x", "service": "http://w"}, catchAll}, map[string]any{"hostname": "a.x", "service": "http://a"}, 4, 1, false, false},
+		{"a replaced rule moves up when an earlier one shadows it", []any{map[string]any{"hostname": "*.x", "service": "http://w"}, map[string]any{"hostname": "a.x", "service": "http://old"}, catchAll}, map[string]any{"hostname": "a.x", "service": "http://a"}, 3, 0, true, false},
+		{"a wildcard with a path does not shadow", []any{map[string]any{"hostname": "*.x", "path": "/api", "service": "http://w"}, catchAll}, map[string]any{"hostname": "a.x", "service": "http://a"}, 3, 1, false, false},
+		{"a wildcard does not shadow another domain", []any{map[string]any{"hostname": "*.x", "service": "http://w"}, catchAll}, map[string]any{"hostname": "a.y", "service": "http://a"}, 3, 1, false, false},
+		{"a wildcard does not shadow the root domain", []any{map[string]any{"hostname": "*.x", "service": "http://w"}, catchAll}, map[string]any{"hostname": "x", "service": "http://a"}, 3, 1, false, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -130,5 +142,52 @@ func TestIndexCacheRoundTrip(t *testing.T) {
 	other.CacheDir = ix.CacheDir
 	if _, err := other.loadCache(); err == nil {
 		t.Fatal("reused the cache of another catalog")
+	}
+}
+
+func TestEditIngressConcurrent(t *testing.T) {
+	var mu sync.Mutex
+	ingress := []any{map[string]any{"service": "http_status:404"}}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			mu.Lock()
+			cfg, _ := json.Marshal(map[string]any{"ingress": ingress})
+			mu.Unlock()
+			time.Sleep(10 * time.Millisecond)
+			fmt.Fprintf(w, `{"success":true,"result":{"config":%s}}`, cfg)
+			return
+		}
+		var body struct {
+			Config struct {
+				Ingress []any `json:"ingress"`
+			} `json:"config"`
+		}
+		json.NewDecoder(r.Body).Decode(&body)
+		mu.Lock()
+		ingress = body.Config.Ingress
+		mu.Unlock()
+		fmt.Fprint(w, `{"success":true,"result":{}}`)
+	}))
+	defer srv.Close()
+	c := NewClient("t", "")
+	c.Base = srv.URL
+	var wg sync.WaitGroup
+	for i := range 10 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			rule := map[string]any{"hostname": fmt.Sprintf("h%d.x", i), "service": "http://a"}
+			err := c.editIngress(context.Background(), "acc", "tun", func(in []any) ([]any, error) {
+				out, _, err := upsertRule(in, rule)
+				return out, err
+			})
+			if err != nil {
+				t.Error(err)
+			}
+		}()
+	}
+	wg.Wait()
+	if len(ingress) != 11 {
+		t.Fatalf("%d rules, want 10 plus the catch-all: %v", len(ingress), ingress)
 	}
 }

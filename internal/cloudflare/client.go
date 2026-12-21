@@ -27,6 +27,8 @@ type Client struct {
 
 	mu    sync.Mutex
 	cache map[string]string
+
+	ingressMu sync.Mutex // held from the GET to the PUT of a tunnel config
 }
 
 func NewClient(token, account string) *Client {
