@@ -6,6 +6,10 @@ and versions follow [Semantic Versioning](https://semver.org).
 ## [Unreleased]
 
 ### Fixed
+- A rate limit (429) or server error (5xx) from the embedding server retries that batch, up to 8
+  times with a growing pause (2 s up to 1 min), instead of throwing away every vector of the build
+  and starting over minutes later. Behind a paid API that answers 429 now and then, the index of
+  22,000 texts never finished.
 - `tunnel_route_add` and `tunnel_route_remove` no longer drop each other's rules when called at the same
   time: the read, change and write of the tunnel config now run as one step.
 - `tunnel_route_add` puts the rule before the first rule that would shadow it (the same hostname without a
