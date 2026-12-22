@@ -4,7 +4,7 @@
 
 ## Checks
 
-- [ ] `gofmt -l .` prints nothing, `go vet ./...` and `go test ./...` pass
-- [ ] Changes to the search come with scores (`TestFindEval`) before and after, holdout sets untouched
+- [ ] `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` pass
+- [ ] Changes to the search come with scores (`tests/eval.rs`) before and after, holdout sets untouched
 - [ ] A regenerated catalog is committed with the Portuguese texts and `docs/catalog.md`
 - [ ] Docs and `CHANGELOG.md` updated

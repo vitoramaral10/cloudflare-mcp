@@ -2,7 +2,7 @@
 
 ## Cloudflare API schemas
 
-`internal/cloudflare/catalog.json.gz` is generated from the OpenAPI schema published at
+`data/catalog.json.gz` is generated from the OpenAPI schema published at
 [cloudflare/api-schemas](https://github.com/cloudflare/api-schemas): operation names, paths,
 parameters, request schemas and descriptions come from it. That schema is distributed under the
 following license.
@@ -41,7 +41,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## Generated Portuguese texts
 
-`internal/cloudflare/descriptions_pt.json` and `internal/cloudflare/queries_pt.json` were written by
+`data/descriptions_pt.json` and `data/queries_pt.json` were written by
 a language model (Claude Haiku) from the schema above, with `scripts/gen_pt_texts.py`. They are part
 of this project and covered by its MIT license.
 

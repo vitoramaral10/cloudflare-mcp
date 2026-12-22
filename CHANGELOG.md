@@ -3,9 +3,22 @@
 Notable changes, newest first. The format follows [Keep a Changelog](https://keepachangelog.com),
 and versions follow [Semantic Versioning](https://semver.org).
 
-## [Unreleased]
+## [0.8.0] - 2026-12-21
+
+### Changed
+- The server and the catalog generator are now written in Rust. Tools, schemas, search results and the
+  vector cache file are the same, so an upgrade does not recompute the index. The Go module is gone:
+  it can no longer be installed with the Go tool, and `GOMEMLIMIT` has no effect.
+- MCP requests are stateless: there is no session, and a restart does not disconnect clients.
+- Memory with semantic search is about half: 150 MiB at the peak with cached vectors, down from about 300 MB in 0.7.0.
+- The image is based on `distroless/cc` instead of `distroless/static`.
 
 ### Fixed
+- A large integer (1,000,000 or more) in a path or query parameter is sent as an integer. It went out in
+  scientific notation (`1e+06`).
+- A JSON answer without Cloudflare's `success` field, such as every GraphQL one, is returned as it came. It
+  was reported as an error (`Cloudflare HTTP 200:`) and the data was lost.
+- `.` and `..` are refused as path parameters: they could take the call to another endpoint.
 - A rate limit (429) or server error (5xx) from the embedding server retries that batch, up to 8
   times with a growing pause (2 s up to 1 min), instead of throwing away every vector of the build
   and starting over minutes later. Behind a paid API that answers 429 now and then, the index of
@@ -42,4 +55,5 @@ First public release.
 - Search evaluation sets and `TestFindEval`.
 - Documentation site, Docker images for `linux/amd64` and `linux/arm64`.
 
+[0.8.0]: https://github.com/vitoramaral10/cloudflare-mcp/releases/tag/v0.8.0
 [0.7.0]: https://github.com/vitoramaral10/cloudflare-mcp/releases/tag/v0.7.0

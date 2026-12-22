@@ -23,10 +23,10 @@ docker run -d --name cloudflare-mcp -p 127.0.0.1:8080:8080 \
   ghcr.io/vitoramaral10/cloudflare-mcp:latest
 ```
 
-Or with Go 1.27+:
+Or with Rust 1.90+:
 
 ```sh
-go install github.com/vitoramaral10/cloudflare-mcp/cmd/cloudflare-mcp@latest
+cargo install --locked --git https://github.com/vitoramaral10/cloudflare-mcp --bin cloudflare-mcp
 CLOUDFLARE_API_TOKEN=... MCP_BEARER=... cloudflare-mcp
 ```
 
@@ -91,7 +91,7 @@ docker run -d --name embed -p 127.0.0.1:8081:8080 -v "$PWD/models:/models:ro" \
 On its first start with `EMBED_URL` set, the server embeds 22,662 texts: about 40 minutes on a laptop CPU, hours on a small integrated GPU. `find` answers by keyword in the meantime. Skip the wait by downloading the vectors attached to the release you run:
 
 ```sh
-gh release download v0.7.0 --repo vitoramaral10/cloudflare-mcp --pattern 'index-*.bin' --dir cache
+gh release download v0.8.0 --repo vitoramaral10/cloudflare-mcp --pattern 'index-*.bin' --dir cache
 ```
 
 Then start the server with:

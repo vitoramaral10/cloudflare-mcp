@@ -3,7 +3,7 @@
 
     python3 scripts/gen_catalog_doc.py
 
-Run it after regenerating internal/cloudflare/catalog.json.gz.
+Run it after regenerating data/catalog.json.gz.
 """
 import collections
 import gzip
@@ -11,7 +11,7 @@ import json
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CATALOG = ROOT / "internal/cloudflare/catalog.json.gz"
+CATALOG = ROOT / "data/catalog.json.gz"
 OUT = ROOT / "docs/catalog.md"
 
 

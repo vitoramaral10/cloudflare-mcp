@@ -6,9 +6,9 @@
 
 **The whole Cloudflare API as MCP tools, and a search that finds the right one.**
 
-An unofficial [MCP](https://modelcontextprotocol.io) server in one Go binary: every Cloudflare API v4 operation as a typed tool, plus `find` and `call` so a model can reach any of the 3,777 operations without loading them all.
+An unofficial [MCP](https://modelcontextprotocol.io) server in one Rust binary: every Cloudflare API v4 operation as a typed tool, plus `find` and `call` so a model can reach any of the 3,777 operations without loading them all.
 
-[![ci](https://github.com/vitoramaral10/cloudflare-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/vitoramaral10/cloudflare-mcp/actions/workflows/ci.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![Go](https://img.shields.io/badge/go-1.27-00add8.svg?logo=go&logoColor=white) ![MCP](https://img.shields.io/badge/MCP-streamable%20HTTP-6a74f5.svg) ![operations](https://img.shields.io/badge/operations-3%2C777-2fc8f0.svg)
+[![ci](https://github.com/vitoramaral10/cloudflare-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/vitoramaral10/cloudflare-mcp/actions/workflows/ci.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![Rust](https://img.shields.io/badge/rust-1.90%2B-b7410e.svg?logo=rust&logoColor=white) ![MCP](https://img.shields.io/badge/MCP-streamable%20HTTP-6a74f5.svg) ![operations](https://img.shields.io/badge/operations-3%2C777-2fc8f0.svg)
 
 [Website](https://cloudflare-mcp.vitormelo.dev.br/) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Tools](#tools) · [Docs](#documentation)
 
@@ -71,7 +71,7 @@ Each operation carries an LLM-written description and five user-style requests i
 <td valign="top">
 
 **📦 One small binary**<br>
-Go, no runtime dependencies, catalog embedded. Streamable HTTP on `/mcp`, optional bearer auth, read-only and destructive hints on every tool. Docker image for `linux/amd64` and `linux/arm64`.
+Rust, no runtime dependencies, catalog embedded. Streamable HTTP on `/mcp`, optional bearer auth, read-only and destructive hints on every tool. Docker image for `linux/amd64` and `linux/arm64`.
 
 </td>
 </tr>
@@ -124,7 +124,7 @@ Full reference: [Tools](https://cloudflare-mcp.vitormelo.dev.br/tools).
 
 ## Search quality
 
-`find` is measured against fixed sets of requests with known answers (`internal/cloudflare/testdata`). The holdout sets were written before the changes they measure and never used to tune the glossary or the guides. Share of requests whose operation is in the top 5:
+`find` is measured against fixed sets of requests with known answers (`tests/data`). The holdout sets were written before the changes they measure and never used to tune the glossary or the guides. Share of requests whose operation is in the top 5:
 
 <img src="docs/public/search-quality.svg" alt="Bar chart of find accuracy in the top 5 for English queries, Portuguese requests rewritten in English, and raw Portuguese requests.">
 

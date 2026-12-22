@@ -6,14 +6,15 @@
 
 | Path | |
 |---|---|
-| `cmd/cloudflare-mcp` | The server: reads the environment, loads the catalog, starts the index and serves `/mcp`. |
-| `cmd/cloudflare-mcp-catalog` | Build-time generator: OpenAPI schema (+ Portuguese texts) → `catalog.json.gz`. |
-| `internal/cloudflare/client.go` | API v4 client: envelope, errors, and name → id resolution for zones, tunnels and the account. |
-| `internal/cloudflare/generated.go` | The embedded catalog and the code that turns an operation into a tool and a call into a request. |
-| `internal/cloudflare/tools.go` | Server instructions, `api_request`, tool registration. |
-| `internal/cloudflare/ingress.go` | `tunnel_route_add` and `tunnel_route_remove`. |
-| `internal/cloudflare/find.go` | The search index, the vector cache, `find` and `call`. |
-| `internal/cloudflare/intents.go` | Portuguese glossary and intent guides. |
+| `src/main.rs`, `src/http.rs` | The server: reads the environment, loads the catalog, starts the index and serves `/mcp`. |
+| `src/bin/cloudflare-mcp-catalog.rs` | Build-time generator: OpenAPI schema (+ Portuguese texts) → `catalog.json.gz`. |
+| `src/client.rs` | API v4 client: envelope, errors, and name → id resolution for zones, tunnels and the account. |
+| `src/catalog.rs` | The embedded catalog and the code that turns an operation into a tool and a call into a request. |
+| `src/server.rs` | The MCP server: tool list, `find`, `call` and `api_request`. |
+| `src/ingress.rs` | `tunnel_route_add` and `tunnel_route_remove`. |
+| `src/find.rs` | The search index, the vector cache and the ranking. |
+| `src/intents.rs` | Portuguese glossary and intent guides. |
+| `data/` | The embedded catalog and the Portuguese texts it is built from. |
 | `scripts/gen_pt_texts.py` | Writes the Portuguese descriptions and requests with an LLM. |
 | `scripts/gen_catalog_doc.py` | Writes the [operation catalog](/catalog) page. |
 
@@ -28,7 +29,7 @@
 - **Search text**: the OpenAPI tags and up to 120 enum values found in the body, parameters and 2xx responses (zone setting names such as `min_tls_version` only appear in responses).
 - **Portuguese texts**: one description and five requests per operation, merged in from `descriptions_pt.json` and `queries_pt.json`.
 
-The result, `catalog.json.gz` (under 1 MB), is embedded with `go:embed`.
+The result, `catalog.json.gz` (under 1 MB), is embedded with `include_bytes!`.
 
 ## A call
 
@@ -46,4 +47,4 @@ The index holds, for each operation, its text (name, Portuguese description, tag
 
 ## Concurrency and state
 
-The server keeps no state besides the lookup caches and the vector index, which is swapped in atomically when the background build finishes. Each MCP session is independent, and the same `mcp.Server` serves all of them.
+The server keeps no state besides the lookup caches and the vector index, which is set once, when the background build finishes. MCP requests are stateless: there are no sessions to lose on a restart.
