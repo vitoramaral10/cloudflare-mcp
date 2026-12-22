@@ -3,7 +3,7 @@
 Notable changes, newest first. The format follows [Keep a Changelog](https://keepachangelog.com),
 and versions follow [Semantic Versioning](https://semver.org).
 
-## [Unreleased]
+## [0.8.0] - 2026-12-21
 
 ### Changed
 - The server and the catalog generator are now written in Rust. Tools, schemas, search results and the
@@ -53,4 +53,5 @@ First public release.
 - Search evaluation sets and `TestFindEval`.
 - Documentation site, Docker images for `linux/amd64` and `linux/arm64`.
 
+[0.8.0]: https://github.com/vitoramaral10/cloudflare-mcp/releases/tag/v0.8.0
 [0.7.0]: https://github.com/vitoramaral10/cloudflare-mcp/releases/tag/v0.7.0

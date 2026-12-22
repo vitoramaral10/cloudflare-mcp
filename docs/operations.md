@@ -2,7 +2,7 @@
 
 ## Image and binary
 
-Images are published to `ghcr.io/vitoramaral10/cloudflare-mcp` for `linux/amd64` and `linux/arm64`, tagged with the release (`v0.7.0`, `0.7`) and `latest`. They are built from `gcr.io/distroless/cc-debian12:nonroot`: no shell, no package manager, runs as a non-root user and works with a read-only root filesystem.
+Images are published to `ghcr.io/vitoramaral10/cloudflare-mcp` for `linux/amd64` and `linux/arm64`, tagged with the release (`v0.8.0`, `0.8`) and `latest`. They are built from `gcr.io/distroless/cc-debian12:nonroot`: no shell, no package manager, runs as a non-root user and works with a read-only root filesystem.
 
 The binary needs only glibc and has the catalog embedded, so nothing else ships with it. Build it yourself with:
 

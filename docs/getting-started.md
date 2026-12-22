@@ -91,7 +91,7 @@ docker run -d --name embed -p 127.0.0.1:8081:8080 -v "$PWD/models:/models:ro" \
 On its first start with `EMBED_URL` set, the server embeds 22,662 texts: about 40 minutes on a laptop CPU, hours on a small integrated GPU. `find` answers by keyword in the meantime. Skip the wait by downloading the vectors attached to the release you run:
 
 ```sh
-gh release download v0.7.0 --repo vitoramaral10/cloudflare-mcp --pattern 'index-*.bin' --dir cache
+gh release download v0.8.0 --repo vitoramaral10/cloudflare-mcp --pattern 'index-*.bin' --dir cache
 ```
 
 Then start the server with:
