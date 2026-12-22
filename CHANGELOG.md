@@ -16,6 +16,8 @@ and versions follow [Semantic Versioning](https://semver.org).
 ### Fixed
 - A large integer (1,000,000 or more) in a path or query parameter is sent as an integer. It went out in
   scientific notation (`1e+06`).
+- A JSON answer without Cloudflare's `success` field, such as every GraphQL one, is returned as it came. It
+  was reported as an error (`Cloudflare HTTP 200:`) and the data was lost.
 - `.` and `..` are refused as path parameters: they could take the call to another endpoint.
 - A rate limit (429) or server error (5xx) from the embedding server retries that batch, up to 8
   times with a growing pause (2 s up to 1 min), instead of throwing away every vector of the build

@@ -25,8 +25,7 @@ pub struct Reply {
 
 #[derive(Deserialize)]
 struct Envelope {
-    #[serde(default)]
-    success: bool,
+    success: Option<bool>,
     errors: Option<Vec<ApiError>>,
     #[serde(default)]
     result: Value,
@@ -93,7 +92,11 @@ impl Client {
             }
             bail!("HTTP {status}: {}", truncate(&text, 500));
         };
-        if !env.success || status >= 400 {
+        if env.success.is_none() && status < 300 {
+            // JSON outside the envelope, e.g. GraphQL ({"data", "errors"}) or a KV value.
+            return Ok(Reply { result: serde_json::from_slice(&raw)?, ..Reply::default() });
+        }
+        if env.success != Some(true) || status >= 400 {
             return Err(api_error(status, &env.errors.unwrap_or_default()));
         }
         Ok(Reply { result: env.result, result_info: env.result_info })

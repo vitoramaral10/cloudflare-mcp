@@ -212,6 +212,17 @@
   "GET /accounts/acc1/cfd_tunnel/11111111-2222-3333-4444-555555555550/configurations": {
    "status": 200,
    "raw": "<html>"
+  },
+  "POST /graphql": {
+   "status": 200,
+   "json": {
+    "data": {
+     "viewer": {
+      "zones": []
+     }
+    },
+    "errors": null
+   }
   }
  },
  "calls": [
@@ -1348,6 +1359,39 @@
     }
    ],
    "text": "the tunnel has no remote config (it is managed by a local file, config_src=local)"
+  },
+  {
+   "tool": "api_request",
+   "args": {
+    "method": "POST",
+    "path": "/graphql",
+    "body": {
+     "query": "{viewer{zones{zoneTag}}}"
+    }
+   },
+   "requests": [
+    {
+     "method": "POST",
+     "path": "/graphql",
+     "query": {},
+     "body": {
+      "query": "{viewer{zones{zoneTag}}}"
+     },
+     "auth": "Bearer tok",
+     "type": "application/json"
+    }
+   ],
+   "text": {
+    "result": {
+     "data": {
+      "viewer": {
+       "zones": []
+      }
+     },
+     "errors": null
+    }
+   },
+   "is_error": false
   }
  ]
 }
