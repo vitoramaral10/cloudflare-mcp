@@ -20,7 +20,7 @@ serde = { version = "1", features = ["derive"] }
 # preserve_order: API results reach the model with the fields in the order Cloudflare sent them.
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 sha1 = "0.10"
-sha2 = "0.10"
+sha2 = "0.11"
 subtle = "2"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time"] }
 tracing = "0.1"
