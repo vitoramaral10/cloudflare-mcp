@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # The builder runs on the build machine's platform and cross-compiles, so multi-arch
 # images build without emulation.
-FROM --platform=$BUILDPLATFORM rust:1.100-slim-bookworm AS build
+FROM --platform=$BUILDPLATFORM rust:1.101-slim-bookworm AS build
 ARG TARGETARCH
 RUN case "$TARGETARCH" in \
       amd64) arch=x86_64 ;; \
